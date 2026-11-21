@@ -1,0 +1,78 @@
+import streamlit as st
+import requests,os,re
+from dotenv import load_dotenv
+
+
+load_dotenv(r"C:\Users\ABHISHEK\Documents\Travel-Assistance\.venv\.env")
+
+
+def login_page():
+
+    st.set_page_config(
+        page_title = "LogIn | Travel Assistant",
+        page_icon="✈️",
+        layout = "wide"
+    )
+
+    left,right = st.columns([1,1],gap='large')
+
+    with left:
+
+        st.title("✈️ AI Travel Assistance")
+        st.header ("Your Journey starts Here!")
+        
+        st.write(
+            "Discover destinations, plan your trips, "
+            "explore travel options and experience "
+            "smarter journeys with your AI travel assistant."
+        )
+
+        st.write("🌍 Explore More. Plan Smarter. Travel Better.")
+    
+    with right:
+        with st.form("sign in to continue your journey."):
+            email = st.text_input(
+                "Email Address",
+                placeholder="Enter your email"
+            )
+
+            password = st.text_input(
+                "Password",
+                placeholder = "Enter your password"
+            )
+
+            submitted = st.form_submit_button(
+                "Login",
+                use_container_width = True
+            )
+            
+            if submitted:
+                pattern = r"^[a-z0-9._%+-]+@?[a-z0-9.-]+\.[a-z]{2,}$"
+                if not re.fullmatch(pattern,email) :
+                    st.error("Please enter correct email")
+
+                elif not password:
+                    st.error("Please enter your password")
+
+                else:
+                    response = requests.post(
+                        os.getenv("backend_login"),
+                        json = {
+                            "email" : email,
+                            "password" : password
+                        }
+                    )
+                    if response.status_code == 200:
+                        data = response.json()
+                        if data["logged_in"]:
+                            st.session_state["access_token"] = data["access_token"]
+                            st.session_state["logged_in"] = True
+                            st.switch_page("home_page/home_page.py")
+                    else:
+                       st.error("Invalid email or password")
+            
+        if st.button("Create an Account", use_container_width=True):
+            st.switch_page("account/create_account.py") 
+        
+
+login_page() 

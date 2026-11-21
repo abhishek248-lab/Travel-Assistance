@@ -1,0 +1,7 @@
+uv add chromadb
+
+uv add sentence-transformers
+
+uv add langchain-community pymupdf
+
+uv add easyocr

@@ -1,0 +1,16 @@
+pip install uv
+
+uv init
+
+uv venv
+
+.\venv\Scripts\Activate.ps1
+
+uv add "fastapi[standard]"
+
+uv add "PyJWT[crypto]" "pwdlib[argon2]" 
+
+uv add pydantic
+
+uv add requests
+
