@@ -5,6 +5,8 @@ from dotenv import load_dotenv
 
 load_dotenv(r"C:\Users\ABHISHEK\Documents\Travel-Assistance\.venv\.env")
 
+if st.session_state.get("logged_in"):
+    st.switch_page("home_page/home_page.py")
 
 def login_page():
 
