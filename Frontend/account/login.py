@@ -1,12 +1,13 @@
 import streamlit as st
-import requests,os,re
+import requests,os,re,time
 from dotenv import load_dotenv
-
+from streamlit_lottie import st_lottie
 
 load_dotenv(r"C:\Users\ABHISHEK\Documents\Travel-Assistance\.venv\.env")
 
 if st.session_state.get("logged_in"):
     st.switch_page("home_page/home_page.py")
+
 
 def login_page():
 
@@ -68,8 +69,8 @@ def login_page():
                         data = response.json()
                         if data["logged_in"]:
                             st.session_state["access_token"] = data["access_token"]
-                            st.session_state["logged_in"] = True
-                            st.switch_page("home_page/home_page.py")
+                            st.session_state["success_animation"] = True
+
                     else:
                        st.error("Invalid email or password")
             
@@ -78,3 +79,13 @@ def login_page():
         
 
 login_page() 
+
+if st.session_state.get("success_animation"):
+        res = requests.get("https://assets4.lottiefiles.com/packages/lf20_diew1r9h.json")
+        success_animation = res.json()
+        st_lottie(success_animation,height=200,loop=False,key="login_success")
+        st.success("Login Successful! 🎉")
+        time.sleep(2)
+
+        st.session_state["logged_in"] = True
+        st.switch_page("home_page/home_page.py")

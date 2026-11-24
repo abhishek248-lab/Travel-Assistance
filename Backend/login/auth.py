@@ -1,7 +1,6 @@
 import sys
 import os
 
-
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 
 from fastapi import HTTPException, APIRouter
@@ -33,7 +32,7 @@ async def user_login(user_info: LoginRequest):
 
     user_id = user[0]
     access_token = await create_access_token(user_id)
-    
+
     if access_token :
         return {
             "logged_in": True,
@@ -55,10 +54,10 @@ async def create_account(user_details: addNewUser):
     user = await get_user_by_email(user_details.email)
 
     if user :
-        return {
-            "create_account" : False,
-            "message" : "User already exist"
-        }  
+        raise HTTPException(
+            status_code=409,
+            detail="Invalid email or password"
+        )
     
     hashed_pw = pwd_context.hash(user_details.password)
 
@@ -77,8 +76,8 @@ async def create_account(user_details: addNewUser):
             "message": "Account Created Successfully"
         }
     else:
-        return {
-            "create_account": False,
-            "message": "Failed to create account"
-        }
+        raise HTTPException(
+            status_code=401,
+            detail="Invalid email or password"
+        )
     
