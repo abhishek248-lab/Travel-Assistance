@@ -1,10 +1,13 @@
 import sys
 import os
+
+
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 
-from fastapi import HTTPException,APIRouter
+from fastapi import HTTPException, APIRouter
 from Backend.schema import LoginRequest, addNewUser
-from Database.database import get_user_by_email,create_user
+from Backend.login.token import create_access_token 
+from Database.database import get_user_by_email, create_user
 from pwdlib import PasswordHash
 from datetime import datetime
 
@@ -28,11 +31,22 @@ async def user_login(user_info: LoginRequest):
             detail="Invalid email or password"
         )
 
-    return {
-        "logged_in": True,
-        "message": "Login successful",
-        "access_token" : "123"
-    }
+    user_id = user[0]
+    access_token = await create_access_token(user_id)
+    
+    if access_token :
+        return {
+            "logged_in": True,
+            "message": "Login successful",
+            "access_token" : access_token
+        }
+    else:
+        raise HTTPException(
+            status_code=401,
+            detail="Invalid email or password"
+        )
+
+
 
 
 @router.post("/api/v1/create_account")
