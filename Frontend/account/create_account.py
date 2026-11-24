@@ -1,6 +1,8 @@
 import streamlit as st
 import requests,os,re
 from dotenv import load_dotenv
+from streamlit_lottie import st_lottie
+
 
 def create_account():
     
@@ -60,5 +62,9 @@ def create_account():
                         if data["create_account"]:
                             st.switch_page("account/login.py")
 
-
+    with right:
+        res1 = requests.get("https://lottie.host/04df3662-72a3-4d69-8f75-0d4f00b9d63f/yRhYi1bZQH.json")
+        success_animation = res1.json()
+        st_lottie(success_animation,height=450,loop=True,key="login_success")
+        
 create_account()
