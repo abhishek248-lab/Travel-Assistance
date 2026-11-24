@@ -17,7 +17,7 @@ def login_page():
         layout = "wide"
     )
 
-    left,right = st.columns([1,1],gap='large')
+    left,right = st.columns([2,1],gap='large')
 
     with left:
 
@@ -31,6 +31,10 @@ def login_page():
         )
 
         st.write("🌍 Explore More. Plan Smarter. Travel Better.")
+
+        res1 = requests.get("https://lottie.host/4cfebc66-7c73-41ec-a202-211d42950f0a/wR0VZXK77p.json")
+        success_animation = res1.json()
+        st_lottie(success_animation,height=400,loop=True,key="login_success")
     
     with right:
         with st.form("sign in to continue your journey."):
