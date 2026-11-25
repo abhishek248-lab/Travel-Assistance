@@ -81,15 +81,16 @@ def login_page():
         if st.button("Create an Account", use_container_width=True):
             st.switch_page("account/create_account.py") 
         
+        if st.session_state.get("success_animation"):
+            res = requests.get("https://assets4.lottiefiles.com/packages/lf20_diew1r9h.json")
+            success_animation = res.json()
+            st_lottie(success_animation,height=200,loop=False,key="login_success_final")
+            st.success("Login Successful! 🎉")
+            time.sleep(2)
 
+            st.session_state["logged_in"] = True
+            st.switch_page("home_page/home_page.py")
+        
+        
 login_page() 
 
-if st.session_state.get("success_animation"):
-        res = requests.get("https://assets4.lottiefiles.com/packages/lf20_diew1r9h.json")
-        success_animation = res.json()
-        st_lottie(success_animation,height=200,loop=False,key="login_success_final")
-        st.success("Login Successful! 🎉")
-        time.sleep(2)
-
-        st.session_state["logged_in"] = True
-        st.switch_page("home_page/home_page.py")
