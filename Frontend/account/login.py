@@ -34,7 +34,7 @@ def login_page():
 
         res1 = requests.get("https://lottie.host/4cfebc66-7c73-41ec-a202-211d42950f0a/wR0VZXK77p.json")
         success_animation = res1.json()
-        st_lottie(success_animation,height=400,loop=True,key="login_success")
+        st_lottie(success_animation,height=400,loop=True,key="login_success_anim")
     
     with right:
         with st.form("sign in to continue your journey."):
@@ -87,7 +87,7 @@ login_page()
 if st.session_state.get("success_animation"):
         res = requests.get("https://assets4.lottiefiles.com/packages/lf20_diew1r9h.json")
         success_animation = res.json()
-        st_lottie(success_animation,height=200,loop=False,key="login_success")
+        st_lottie(success_animation,height=200,loop=False,key="login_success_final")
         st.success("Login Successful! 🎉")
         time.sleep(2)
 
