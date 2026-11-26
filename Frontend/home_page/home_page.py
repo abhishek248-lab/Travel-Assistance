@@ -39,11 +39,7 @@ if "messages" not in st.session_state:
     st.session_state.messages = []
 
 text = st.chat_input("Plan Your Next Trip") 
-audio = st.audio_input(
-    "Voice input",
-    label_visibility="collapsed",
-    key=f"audio_{st.session_state.audio_key}"
-)
+audio = st.audio_input("",key=f"audio_{st.session_state.audio_key}")
 
 st.markdown("""
 <style>
