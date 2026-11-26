@@ -1,6 +1,10 @@
 import streamlit as st
-import time, requests
+import time, requests,io,whisper
+import soundfile as sf
+import numpy as np
 from streamlit_lottie import st_lottie
+
+
 
 
 
@@ -11,13 +15,17 @@ st.set_page_config(
     initial_sidebar_state="expanded"
 )
 
+
+if "audio_key" not in st.session_state:
+    st.session_state.audio_key = 0
+
 with st.sidebar:
     st.title("Travel Assistant")
     st.divider()
 
-    
     if st.button("New Chat", width="stretch"):
         st.session_state.messages= [] 
+        st.session_state.audio_key += 1
     
     with st.expander("Recent Chats", expanded=False):
         st.write("✈️ Flight Search")
@@ -25,17 +33,51 @@ with st.sidebar:
         st.write("🚆 Train Search")
         st.write("📋 Booking History")
 
+
+
 if "messages" not in st.session_state:
     st.session_state.messages = []
 
-prompt = st.chat_input("Plan Your Next Trip")  
+text = st.chat_input("Plan Your Next Trip") 
+audio = st.audio_input(
+    "Voice input",
+    label_visibility="collapsed",
+    key=f"audio_{st.session_state.audio_key}"
+)
 
-if prompt:
-    
-    for message in st.session_state.messages:
-        with st.chat_message(message["role"]):
-            st.markdown(message["content"])
-    
+st.markdown("""
+<style>
+div[data-testid="stElementContainer"]:has(div[data-testid="stAudioInput"]) {
+    position: fixed !important;
+    bottom: 50px !important;
+    right: 30px !important;
+    width: 40px !important;
+    z-index: 999;
+}
+</style>
+""", unsafe_allow_html=True)
+
+
+prompt = None
+if text:
+    prompt = text
+
+elif audio:
+
+    model = whisper.load_model("base")
+
+    audio_data, sample_rate = sf.read(
+        io.BytesIO(audio.getvalue())
+    )
+    audio_data = audio_data.astype(np.float32)
+    prompt = model.transcribe(audio_data)["text"]
+
+for message in st.session_state.messages:
+    with st.chat_message(message["role"]):
+        st.markdown(message["content"])
+
+if prompt :
+
     with st.chat_message("user"):
         st.markdown(prompt)
 
@@ -56,7 +98,6 @@ if prompt:
     })
 
 
-
 if len(st.session_state.messages) == 0 :
 
     left,center,right = st.columns([1,3,1])
@@ -69,8 +110,8 @@ if len(st.session_state.messages) == 0 :
         st.title("Hi! How Can I Help You Today?",text_alignment = "center")
         st.caption("Plan smarter and travel better with your AI-powered travel assistant. Search for flights and trains, explore hotel recommendations, discover exciting destinations, and generate personalized itineraries — all in one place, with intelligent assistance at every step of your journey.", text_alignment="center")
     
-    st.space("large")
- 
+
+
     col1, col2 = st.columns(2)
 
     with col1:
