@@ -99,9 +99,12 @@ if len(st.session_state.messages) == 0 :
     left,center,right = st.columns([1,3,1])
     with center:
 
-        res = requests.get("https://lottie.host/b574cd53-5ca4-4ccb-81a6-949eca99a2b5/RPkdaJrKQc.json")
-        success_animation = res.json()
-        st_lottie(success_animation,height=170,loop=True,key="login_success_final")
+        @st.cache_data
+        def load_homepage_animation():
+            res = requests.get("https://lottie.host/b574cd53-5ca4-4ccb-81a6-949eca99a2b5/RPkdaJrKQc.json")
+            return res.json()
+
+        st_lottie(load_homepage_animation(),height=170,loop=True,key="login_success_final")
 
         st.title("Hi! How Can I Help You Today?",text_alignment = "center")
         st.caption("Plan smarter and travel better with your AI-powered travel assistant. Search for flights and trains, explore hotel recommendations, discover exciting destinations, and generate personalized itineraries — all in one place, with intelligent assistance at every step of your journey.", text_alignment="center")
