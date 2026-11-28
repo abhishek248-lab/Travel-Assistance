@@ -3,127 +3,141 @@ import time, requests,io,whisper
 import soundfile as sf
 import numpy as np
 from streamlit_lottie import st_lottie
+from dotenv import load_dotenv
+
+load_dotenv(r"C:\Users\ABHISHEK\Documents\Travel-Assistance\.venv\.env")
 
 
+def create_homepage():
 
-
-
-st.set_page_config(
-    page_title="Travel Assistance",
-    page_icon = "✈️",
-    layout = "wide",
-    initial_sidebar_state="expanded"
-)
-
-
-if "audio_key" not in st.session_state:
-    st.session_state.audio_key = 0
-
-with st.sidebar:
-    st.title("Travel Assistant")
-    st.divider()
-
-    if st.button("New Chat", width="stretch"):
-        st.session_state.messages= [] 
-        st.session_state.audio_key += 1
-    
-    with st.expander("Recent Chats", expanded=False):
-        st.write("✈️ Flight Search")
-        st.write("🏨 Hotel Search")
-        st.write("🚆 Train Search")
-        st.write("📋 Booking History")
-
-
-
-if "messages" not in st.session_state:
-    st.session_state.messages = []
-
-text = st.chat_input("Plan Your Next Trip") 
-audio = st.audio_input("",key=f"audio_{st.session_state.audio_key}")
-
-st.markdown("""
-<style>
-div[data-testid="stElementContainer"]:has(div[data-testid="stAudioInput"]) {
-    position: fixed !important;
-    bottom: 50px !important;
-    right: 30px !important;
-    width: 40px !important;
-    z-index: 999;
-}
-</style>
-""", unsafe_allow_html=True)
-
-
-prompt = None
-if text:
-    prompt = text
-
-elif audio:
-
-    model = whisper.load_model("base")
-
-    audio_data, sample_rate = sf.read(
-        io.BytesIO(audio.getvalue())
+    st.set_page_config(
+        page_title="Travel Assistance",
+        page_icon = "✈️",
+        layout = "wide",
+        initial_sidebar_state="expanded"
     )
-    audio_data = audio_data.astype(np.float32)
-    prompt = model.transcribe(audio_data)["text"]
-
-for message in st.session_state.messages:
-    with st.chat_message(message["role"]):
-        st.markdown(message["content"])
-
-if prompt :
-
-    with st.chat_message("user"):
-        st.markdown(prompt)
-
-    st.session_state.messages.append({
-        "role" : "user",
-        "content": prompt
-    })
-    
-
-    with st.chat_message("assistant"):
-        response = "Hello! How can I help you plan your journey?"
-        st.markdown(response)
-    
-
-    st.session_state.messages.append({
-        "role": "assistant",
-        "content": response
-    })
 
 
-if len(st.session_state.messages) == 0 :
+    if "audio_key" not in st.session_state:
+        st.session_state.audio_key = 0
 
-    left,center,right = st.columns([1,3,1])
-    with center:
+    with st.sidebar:
+        st.title("Travel Assistant")
+        st.divider()
 
-        @st.cache_data
-        def load_homepage_animation():
-            res = requests.get("https://lottie.host/b574cd53-5ca4-4ccb-81a6-949eca99a2b5/RPkdaJrKQc.json")
-            return res.json()
+        if st.button("New Chat", width="stretch"):
+            st.session_state.messages= [] 
+            st.session_state.audio_key += 1
+        
+        with st.expander("Recent Chats", expanded=False):
+            st.write("✈️ Flight Search")
+            st.write("🏨 Hotel Search")
+            st.write("🚆 Train Search")
+            st.write("📋 Booking History")
 
-        st_lottie(load_homepage_animation(),height=170,loop=True,key="login_success_final")
-
-        st.title("Hi! How Can I Help You Today?",text_alignment = "center")
-        st.caption("Plan smarter and travel better with your AI-powered travel assistant. Search for flights and trains, explore hotel recommendations, discover exciting destinations, and generate personalized itineraries — all in one place, with intelligent assistance at every step of your journey.", text_alignment="center")
-    
 
 
-    col1, col2 = st.columns(2)
+    if "messages" not in st.session_state:
+        st.session_state.messages = []
 
-    with col1:
-        if st.button("✈️ Flight Searches", width="stretch"):
-            prompt = "Search for flights"
+    text = st.chat_input("Plan Your Next Trip") 
+    audio = st.audio_input("",key=f"audio_{st.session_state.audio_key}")
 
-        if st.button("🚆 Train Searches", width="stretch"):
-            prompt = "Search for trains"
+    st.markdown("""
+    <style>
+    div[data-testid="stElementContainer"]:has(div[data-testid="stAudioInput"]) {
+        position: fixed !important;
+        bottom: 50px !important;
+        right: 30px !important;
+        width: 40px !important;
+        z-index: 999;
+    }
+    </style>
+    """, unsafe_allow_html=True)
 
-    with col2:
-        if st.button("🏨 Hotel Recommendations", width="stretch"):
-            prompt = "Recommend hotels"
 
-        if st.button("🗺️ Travel Itineraries", width="stretch"):
-            prompt = "Create a travel itinerary"
+    prompt = None
+    if text:
+        prompt = text
 
+    elif audio:
+
+        model = whisper.load_model("base")
+
+        audio_data, sample_rate = sf.read(
+            io.BytesIO(audio.getvalue())
+        )
+        audio_data = audio_data.astype(np.float32)
+        prompt = model.transcribe(audio_data)["text"]
+
+    for message in st.session_state.messages:
+        with st.chat_message(message["role"]):
+            st.markdown(message["content"])
+
+    if prompt :
+
+        with st.chat_message("user"):
+            st.markdown(prompt)
+
+        st.session_state.messages.append({
+            "role" : "user",
+            "content": prompt
+        })
+        
+
+        with st.chat_message("assistant"):
+            user_chat = st.session_state[-1]["content"]
+            response = requests.get(
+                        os.getenv(""),
+                        json = {
+                            "user_prompt" : user_chat,
+                            "token": st.session_state["access_token"]
+                        }
+                )
+            if response.status_code == 200:
+                data = response.json()
+                if data['valid_token']:
+                    st.markdown(data['ai_message'])
+        
+
+        st.session_state.messages.append({
+            "role": "assistant",
+            "content": data['ai_message']
+        })
+
+
+    if len(st.session_state.messages) == 0 :
+
+        left,center,right = st.columns([1,3,1])
+        with center:
+
+            @st.cache_data
+            def load_homepage_animation():
+                res = requests.get("https://lottie.host/b574cd53-5ca4-4ccb-81a6-949eca99a2b5/RPkdaJrKQc.json")
+                return res.json()
+
+            st_lottie(load_homepage_animation(),height=170,loop=True,key="login_success_final")
+
+            st.title("Hi! How Can I Help You Today?",text_alignment = "center")
+            st.caption("Plan smarter and travel better with your AI-powered travel assistant. Search for flights and trains, explore hotel recommendations, discover exciting destinations, and generate personalized itineraries — all in one place, with intelligent assistance at every step of your journey.", text_alignment="center")
+        
+
+
+        col1, col2 = st.columns(2)
+
+        with col1:
+            if st.button("✈️ Flight Searches", width="stretch"):
+                prompt = "Search for flights"
+
+            if st.button("🚆 Train Searches", width="stretch"):
+                prompt = "Search for trains"
+
+        with col2:
+            if st.button("🏨 Hotel Recommendations", width="stretch"):
+                prompt = "Recommend hotels"
+
+            if st.button("🗺️ Travel Itineraries", width="stretch"):
+                prompt = "Create a travel itinerary"
+
+
+create_homepage()
