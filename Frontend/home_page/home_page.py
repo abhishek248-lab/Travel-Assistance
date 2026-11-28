@@ -4,6 +4,9 @@ import soundfile as sf
 import numpy as np
 from streamlit_lottie import st_lottie
 from dotenv import load_dotenv
+import uuid
+
+
 
 load_dotenv(r"C:\Users\ABHISHEK\Documents\Travel-Assistance\.venv\.env")
 
@@ -18,16 +21,33 @@ def create_homepage():
     )
 
 
+    if "conversations" not in st.session_state:
+        st.session_state.conversations = {}
+
     if "audio_key" not in st.session_state:
         st.session_state.audio_key = 0
+
+    if "thread_id" not in st.session_state:
+        st.session_state.thread_id = str(uuid.uuid4())
+        st.session_state.conversations[thread_id] = {
+            "messages": []
+        }
+    
+    if "curr_thread_id" not in st.session_state:
+        st.session_state.curr_thread_id = st.session_state.thread_id
 
     with st.sidebar:
         st.title("Travel Assistant")
         st.divider()
 
-        if st.button("New Chat", width="stretch"):
-            st.session_state.messages= [] 
+        if st.button("New Chat", width="stretch"): 
             st.session_state.audio_key += 1
+            new_thread_id = str(uuid.uuid4())
+            st.session_state.curr_thread_id = new_thread_id
+            st.session_state.conversations[new_thread_id] = {
+                "messages" : []
+            }
+            
         
         with st.expander("Recent Chats", expanded=False):
             st.write("✈️ Flight Search")
@@ -37,8 +57,6 @@ def create_homepage():
 
 
 
-    if "messages" not in st.session_state:
-        st.session_state.messages = []
 
     text = st.chat_input("Plan Your Next Trip") 
     audio = st.audio_input("",key=f"audio_{st.session_state.audio_key}")
@@ -70,16 +88,16 @@ def create_homepage():
         audio_data = audio_data.astype(np.float32)
         prompt = model.transcribe(audio_data)["text"]
 
-    for message in st.session_state.messages:
-        with st.chat_message(message["role"]):
-            st.markdown(message["content"])
+    for message in st.session_state.conversations.values():
+        with st.chat_message(message["messages"]["role"]):
+            st.markdown(message["messages"]["content"])
 
     if prompt :
 
         with st.chat_message("user"):
             st.markdown(prompt)
-
-        st.session_state.messages.append({
+        
+        st.session_state.conversations[st.session_state.thread_id]["messages"].append({
             "role" : "user",
             "content": prompt
         })
@@ -90,8 +108,9 @@ def create_homepage():
             response = requests.get(
                         os.getenv(""),
                         json = {
-                            "user_prompt" : user_chat,
-                            "token": st.session_state["access_token"]
+                            "query" : user_chat,
+                            "token": st.session_state["access_token"],
+                            "thread_id": st.session_state.curr_thread_id
                         }
                 )
             if response.status_code == 200:

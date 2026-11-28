@@ -9,3 +9,8 @@ class addNewUser(BaseModel):
     email : EmailStr
     password : str
     phone_number : str
+
+class userRequest(BaseModel):
+    user_prompt : str
+    token : str
+    thread_id : str
