@@ -29,7 +29,7 @@ def create_homepage():
 
     if "thread_id" not in st.session_state:
         st.session_state.thread_id = str(uuid.uuid4())
-        st.session_state.conversations[thread_id] = {
+        st.session_state.conversations[st.session_state.thread_id] = {
             "messages": []
         }
     
@@ -88,9 +88,10 @@ def create_homepage():
         audio_data = audio_data.astype(np.float32)
         prompt = model.transcribe(audio_data)["text"]
 
-    for message in st.session_state.conversations.values():
-        with st.chat_message(message["messages"]["role"]):
-            st.markdown(message["messages"]["content"])
+        curr_messages = st.session_state.conversations[st.session_state.curr_thread_id]["messages"]
+        for message in curr_messages:
+            with st.chat_message(message["role"]):
+                st.markdown(message["content"])
 
     if prompt :
 
@@ -104,7 +105,7 @@ def create_homepage():
         
 
         with st.chat_message("assistant"):
-            user_chat = st.session_state[-1]["content"]
+            user_chat = st.session_state.conversations[st.session_state.curr_thread_id]["messages"][-1]["content"]
             response = requests.get(
                         os.getenv(""),
                         json = {
