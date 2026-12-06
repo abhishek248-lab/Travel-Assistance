@@ -19,11 +19,6 @@ app.include_router(router)
 app.include_router(router1)
 
 
-@app.get("/Home")
-def home():
-    return {"Message": "Backend is Running"}
-
-
 async def startup():
     await create_db_and_tables()
 
