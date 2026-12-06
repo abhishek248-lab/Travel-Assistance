@@ -86,7 +86,8 @@ def create_homepage():
     prompt = None
     if text:
         prompt = text
-
+    
+    
     elif audio:
 
         model = whisper.load_model("base")
@@ -115,11 +116,12 @@ def create_homepage():
             response = requests.post(
                         url,
                         json = {
-                            "query" : user_chat,
+                            "user_prompt" : user_chat,
                             "token": token,
                             "thread_id": st.session_state.curr_thread_id
                         }
                 )
+
             if response.status_code == 200:
                 data = response.json()
                 if data['valid_token']:
