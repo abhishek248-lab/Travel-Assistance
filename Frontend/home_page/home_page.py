@@ -9,9 +9,9 @@ from streamlit_cookies_controller import CookieController
 
 
 
-
-cookies = CookieController()
 load_dotenv(r"C:\Users\ABHISHEK\Documents\Travel-Assistance\.venv\.env")
+cookies = CookieController()
+token = cookies.get("access_token")
 
 
 def create_homepage():
@@ -78,6 +78,11 @@ def create_homepage():
     """, unsafe_allow_html=True)
 
 
+    curr_messages = st.session_state.conversations[st.session_state.curr_thread_id]["messages"]
+    for message in curr_messages:
+        with st.chat_message(message["role"]):
+            st.markdown(message["content"])
+
     prompt = None
     if text:
         prompt = text
@@ -86,30 +91,23 @@ def create_homepage():
 
         model = whisper.load_model("base")
 
-
         audio_data, sample_rate = sf.read(
             io.BytesIO(audio.getvalue())
         )
         audio_data = audio_data.astype(np.float32)
         prompt = model.transcribe(audio_data)["text"]
 
-        curr_messages = st.session_state.conversations[st.session_state.curr_thread_id]["messages"]
-        for message in curr_messages:
-            with st.chat_message(message["role"]):
-                st.markdown(message["content"])
 
     if prompt :
 
         with st.chat_message("user"):
             st.markdown(prompt)
         
-        st.session_state.conversations[st.session_state.curr_thread_id]["messages"].append({
-            "role" : "user",
-            "content": prompt
-        })
+            st.session_state.conversations[st.session_state.curr_thread_id]["messages"].append({
+                "role" : "user",
+                "content": prompt
+            })
         
-        token = cookies.get("access_token")
-        st.session_state["access_token"] = token
         with st.chat_message("assistant"):
             user_chat = st.session_state.conversations[st.session_state.curr_thread_id]["messages"][-1]["content"]
             base_url = os.getenv("info_request")
@@ -118,7 +116,7 @@ def create_homepage():
                         url,
                         json = {
                             "query" : user_chat,
-                            "token": st.session_state["access_token"],
+                            "token": token,
                             "thread_id": st.session_state.curr_thread_id
                         }
                 )
@@ -127,10 +125,10 @@ def create_homepage():
                 if data['valid_token']:
                     st.markdown(data['message'])
         
-                st.session_state.conversations[st.session_state.curr_thread_id]["messages"].append({
-                    "role": "assistant",
-                    "content": data['message']
-                })
+                    st.session_state.conversations[st.session_state.curr_thread_id]["messages"].append({
+                        "role": "assistant",
+                        "content": data['message']
+                    })
 
 
     if len(st.session_state.conversations[st.session_state.curr_thread_id]["messages"]) == 0 :

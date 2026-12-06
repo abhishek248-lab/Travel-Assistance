@@ -75,7 +75,6 @@ def login_page():
                     if response.status_code == 200:
                         data = response.json()
                         if data["logged_in"]:
-                            st.session_state["access_token"] = data["access_token"]
                             cookies.set("access_token", data["access_token"])                        
                             st.session_state["success_animation"] = True
 
