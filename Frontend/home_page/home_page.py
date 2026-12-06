@@ -27,9 +27,6 @@ def create_homepage():
     if "conversations" not in st.session_state:
         st.session_state.conversations = {}
 
-    if "audio_key" not in st.session_state:
-        st.session_state.audio_key = 0
-
     if "thread_id" not in st.session_state:
         st.session_state.thread_id = str(uuid.uuid4())
         st.session_state.conversations[st.session_state.thread_id] = {
@@ -39,6 +36,10 @@ def create_homepage():
     if "curr_thread_id" not in st.session_state:
         st.session_state.curr_thread_id = st.session_state.thread_id
 
+    if "audio_key" not in st.session_state:
+        st.session_state.audio_key = 0
+
+        
     with st.sidebar:
         st.title("Travel Assistant")
         st.divider()

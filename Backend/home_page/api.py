@@ -1,8 +1,6 @@
 from fastapi import HTTPException,APIRouter
-from Backend.schema import *
 from Backend.schema import userRequest
 from Backend.login.token import verify_access_token
-
 
 
 
