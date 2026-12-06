@@ -21,7 +21,7 @@ async def user_login(user_info: LoginRequest):
     if not user:
         raise HTTPException(
             status_code=401,
-            detail="Account does not exist Create a account"
+            detail="Account does not exist Create an account"
         )
 
     if not pwd_context.verify(user_info.password, user[3]):
@@ -56,7 +56,7 @@ async def create_account(user_details: addNewUser):
     if user :
         raise HTTPException(
             status_code=409,
-            detail="Invalid email or password"
+            detail="User_id already Exist!"
         )
     
     hashed_pw = pwd_context.hash(user_details.password)

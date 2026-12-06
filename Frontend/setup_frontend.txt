@@ -3,3 +3,7 @@ uv add streamlit
 uv add streamlit-lottie
 
 uv add openai-whisper soundfile numpy
+
+uv add streamlit-cookies-controller
+
+uv add requests

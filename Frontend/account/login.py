@@ -2,8 +2,11 @@ import streamlit as st
 import requests,os,re,time
 from dotenv import load_dotenv
 from streamlit_lottie import st_lottie
+from streamlit_cookies_controller import CookieController
+
 
 load_dotenv(r"C:\Users\ABHISHEK\Documents\Travel-Assistance\.venv\.env")
+cookies = CookieController()
 
 if st.session_state.get("logged_in"):
     st.switch_page("home_page/home_page.py")
@@ -73,6 +76,7 @@ def login_page():
                         data = response.json()
                         if data["logged_in"]:
                             st.session_state["access_token"] = data["access_token"]
+                            cookies.set("access_token", data["access_token"])                        
                             st.session_state["success_animation"] = True
 
                     else:

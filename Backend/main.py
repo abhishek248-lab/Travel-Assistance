@@ -7,6 +7,7 @@ from fastapi import FastAPI
 from Database.database import create_db_and_tables
 import asyncio
 from Backend.login.auth import router
+from Backend.home_page.api import router1
 
 
 
@@ -15,6 +16,7 @@ app = FastAPI(
     version="1.0.0"
 )
 app.include_router(router)
+app.include_router(router1)
 
 
 @app.get("/Home")

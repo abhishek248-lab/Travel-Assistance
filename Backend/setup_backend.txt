@@ -12,5 +12,3 @@ uv add "PyJWT[crypto]" "pwdlib[argon2]"
 
 uv add pydantic
 
-uv add requests
-

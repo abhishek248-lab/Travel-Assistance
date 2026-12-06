@@ -6,9 +6,10 @@ from fastapi.security import HTTPBearer
 
 
 
+load_dotenv(r"C:\Users\ABHISHEK\Documents\Travel-Assistance\.venv\.env")
+
 def generate_secret_key():
 
-    load_dotenv(r"C:\Users\ABHISHEK\Documents\Travel-Assistance\.venv\.env")
     if not os.getenv("SECRET_KEY"):
         secret_key = secrets.token_hex(32)
         set_key(r"C:\Users\ABHISHEK\Documents\Travel-Assistance\.venv\.env","SECRET_KEY",secret_key)

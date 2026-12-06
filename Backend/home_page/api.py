@@ -6,11 +6,11 @@ from Backend.login.token import verify_access_token
 
 
 
-router = APIRouter()
+router1 = APIRouter()
 
-@router.get("/home_page")
+@router1.post("/homepage/request/{thread_id}")
 def home_page(data:userRequest):
     if verify_access_token(data.token):
-        
+        return {"valid_token": True ,"message":"Hi"}
 
 
