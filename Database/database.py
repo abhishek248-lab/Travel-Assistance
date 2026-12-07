@@ -8,7 +8,6 @@ load_dotenv(r"C:\Users\ABHISHEK\Documents\Travel-Assistance\.venv\.env")
 db_name = os.getenv("database")
 table_name = os.getenv("table")
 password= os.getenv("password")
-chats = os.getenv("table1")
 
 def get_connection():
     return pymysql.connect(
@@ -89,44 +88,3 @@ async def get_user_by_email(email):
         return None
 
     return user_info
-
-
-
-async def add_conversations(conversations):
-    
-    connection = get_connection()
-    cursor = connection.cursor()
-
-    query = f"""
-            INSERT INTO {chats} (thread_id,user_id,conversation_data)
-            VALUES (%(thread_id)s,%(user_id)s,%(conversation_data)s) 
-    """
-
-    cursor.execute(query,conversations)
-    connection.commit()
-    cursor.close()
-    connection.close()
-
-    return {
-        "chat_added" : True
-    }
-
-
-async def get_conversation(thread_id,user_id):
-
-    connection = get_connection()
-    cursor = connection.cursor()
-
-    query = f"""
-             SELECT * FROM {chats} WHERE thread_id = %s and user_id = %s
-    """
-
-    cursor.execute(query,(thread_id,),(user_id,))
-    chat_info = cursor.fetchone()
-    
-    connection.commit()
-    cursor.close()
-    connection.close()
-
-    return chat_info
-    

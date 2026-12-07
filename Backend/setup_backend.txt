@@ -12,3 +12,8 @@ uv add "PyJWT[crypto]" "pwdlib[argon2]"
 
 uv add pydantic
 
+uv add langgraph
+
+uv add langchain-tavily
+
+uv add langgraph-checkpoint-mysql
