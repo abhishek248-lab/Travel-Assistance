@@ -53,7 +53,7 @@ def create_homepage():
             st.session_state.conversations[new_thread_id] = {
                 "messages" : []
             }
-            new_message = True
+            st.session_state.new_message = True
 
 
 
@@ -106,7 +106,6 @@ def create_homepage():
     if prompt :
 
         with st.chat_message("user"):
-            st.markdown(prompt)
         
             st.session_state.conversations[st.session_state.curr_thread_id]["messages"].append({
                 "role" : "user",
