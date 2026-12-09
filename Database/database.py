@@ -7,6 +7,7 @@ import os
 load_dotenv(r"C:\Users\ABHISHEK\Documents\Travel-Assistance\.venv\.env")
 db_name = os.getenv("database")
 table_name = os.getenv("table")
+conversations_table = os.getenv("conversations")
 password= os.getenv("password")
 
 def get_connection():
@@ -42,6 +43,16 @@ async def create_db_and_tables():
             created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
             updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
                 ON UPDATE CURRENT_TIMESTAMP
+        )
+    """)
+
+    cursor.execute("""
+        CREATE TABLE IF NOT EXISTS `conversations` (
+            id INT AUTO_INCREMENT PRIMARY KEY,
+            user_id INT NOT NULL,
+            thread_id VARCHAR(255) NOT NULL,
+            title VARCHAR(255),
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
         )
     """)
 
@@ -93,10 +104,10 @@ async def get_user_thread_id(user_id: int):
     cursor = connection.cursor()
 
     query = f"""
-               SELECT thread_id FROM {conversation} WHERE {user_id} =%s
-            """
+               SELECT thread_id FROM {conversations_table} WHERE user_id = %s
+           """
     
-    cusrsor.execute(query,(user_id,))
+    cursor.execute(query, (user_id,))
     result = cursor.fetchall()
     
     connection.commit()
@@ -107,20 +118,23 @@ async def get_user_thread_id(user_id: int):
 
 
 
+
 async def create_thread_id(chat_info):
+    
     connection = get_connection()
     cursor = connection.cursor()
 
     query = f"""
-            INSERT INTO {conversation} (user_id,thread_id,title) ON
-            (%(user_id)s,%(thread_id)s,%(title)s)
+            INSERT INTO {conversations_table} (user_id, thread_id, title)
+            VALUES (%(user_id)s, %(thread_id)s, %(title)s)
     """
 
-    result = cursor.execute(query,chat_info)
+    result = cursor.execute(query, chat_info)
     connection.commit()
     cursor.close()
     connection.close()
+
+    if not result:
+        {"result": False}
     
     return {"result": True}
-    
-

@@ -114,15 +114,17 @@ def create_homepage():
             })
 
             if st.session_state.new_message:
-                
-                conversation_info = {
-                                    "user_prompt" : user_chat,
+
+                res = requests.post(os.getenv("USER_CHAT"),
+                                json={
+                                    "user_prompt" : prompt,
                                     "token": token,
                                     "thread_id": st.session_state.curr_thread_id
-                                }
-
-                requests.post(os.getenv(USER_CHAT),conversation_info)
-                st.session_state.new_message = False
+                                })
+                st.write(prompt,token,st.session_state.curr_thread_id)
+                
+                if res:
+                    st.session_state.new_message = False
         
 
         with st.chat_message("assistant"):

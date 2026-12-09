@@ -80,7 +80,7 @@ def home_page(thread_id:str, data:userRequest):
             detail = "could not find the login Details"
         )
 
-    config = {"configurable" : {"thread_id" : data.thread_id}}
+    config = {"configurable" : {"thread_id" : thread_id}}
     ai_message=graph.invoke(
                 {"messages":[HumanMessage(data.user_prompt)]},config=config
             )
@@ -90,7 +90,7 @@ def home_page(thread_id:str, data:userRequest):
 
 
 @router1.post("/conversation_info")
-def create_conversation(chat_info: userRequest):
+async def create_conversation(chat_info: userRequest):
     user_id = verify_access_token(chat_info.token)
 
     if not user_id:
@@ -106,11 +106,11 @@ def create_conversation(chat_info: userRequest):
     data = {
         "user_id" : user_id,
         "thread_id" : chat_info.thread_id,
-        "title" : title.content
+        "title" : title.content[0]["text"]
     }
     
-    result=create_thread_id(data)
-    if not result['result']:
+    insert_res = await create_thread_id(data)
+    if not insert_res['result']:
         raise HTTPException(
             status_code=500,
             detail="internal server error"
