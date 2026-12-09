@@ -11,7 +11,6 @@ from langchain.chat_models import init_chat_model
 from langgraph.prebuilt import ToolNode,tools_condition
 from langchain_tavily import TavilySearch
 from langchain_core.messages import HumanMessage
-from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.checkpoint.mysql.pymysql import PyMySQLSaver
 from Database.database import get_connection
 
@@ -23,6 +22,7 @@ memory = PyMySQLSaver(get_connection())
 memory.setup()
 
 router1 = APIRouter()
+
 @tool
 def search_flight(source: str ,destination:str):
 
@@ -69,9 +69,7 @@ graph_builder.add_edge("tools","agent")
 graph_builder.add_edge('agent',END)
     
  
-graph = graph_builder.compile(
-    checkpointer=memory
-)
+graph = graph_builder.compile(checkpointer=memory)
 
 
 @router1.post("/homepage/request/{thread_id}")
