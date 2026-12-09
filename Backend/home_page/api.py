@@ -12,7 +12,7 @@ from langgraph.prebuilt import ToolNode,tools_condition
 from langchain_tavily import TavilySearch
 from langchain_core.messages import HumanMessage
 from langgraph.checkpoint.mysql.pymysql import PyMySQLSaver
-from Database.database import get_connection
+from Database.database import get_connection,create_thread_id
 
 
 
@@ -86,3 +86,39 @@ def home_page(thread_id:str, data:userRequest):
             )
 
     return {"valid_token": True ,"message":ai_message['messages'][-1].content[0]['text']}
+
+
+
+@router1.post("/conversation_info")
+def create_conversation(chat_info: userRequest):
+    user_id = verify_access_token(chat_info.token)
+
+    if not user_id:
+        raise HTTPException(
+            status_code=401,
+            detail = "could not find the login details"
+        )
+    
+    title = llm.invoke(
+             f"Create a concise 2-4 word title for this conversation: {chat_info.user_prompt}. Return only the title."
+            )
+
+    data = {
+        "user_id" : user_id,
+        "thread_id" : chat_info.thread_id,
+        "title" : title.content
+    }
+    
+    result=create_thread_id(data)
+    if not result['result']:
+        raise HTTPException(
+            status_code=500,
+            detail="internal server error"
+        )
+    
+    return {"chat_info": True}
+
+     
+    
+
+

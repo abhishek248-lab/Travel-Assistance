@@ -84,7 +84,43 @@ async def get_user_by_email(email):
     cursor.close()
     connection.close()
 
-    if not user_info:
-        return None
-
     return user_info
+
+
+
+async def get_user_thread_id(user_id: int):
+    connection = get_connection()
+    cursor = connection.cursor()
+
+    query = f"""
+               SELECT thread_id FROM {conversation} WHERE {user_id} =%s
+            """
+    
+    cusrsor.execute(query,(user_id,))
+    result = cursor.fetchall()
+    
+    connection.commit()
+    cursor.close()
+    connection.close()
+
+    return result
+
+
+
+async def create_thread_id(chat_info):
+    connection = get_connection()
+    cursor = connection.cursor()
+
+    query = f"""
+            INSERT INTO {conversation} (user_id,thread_id,title) ON
+            (%(user_id)s,%(thread_id)s,%(title)s)
+    """
+
+    result = cursor.execute(query,chat_info)
+    connection.commit()
+    cursor.close()
+    connection.close()
+    
+    return {"result": True}
+    
+
