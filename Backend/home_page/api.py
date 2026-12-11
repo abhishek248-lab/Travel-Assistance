@@ -17,7 +17,6 @@ from Database.database import get_connection,create_thread_id
 
 
 
-
 memory = PyMySQLSaver(get_connection())
 memory.setup()
 
