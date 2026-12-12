@@ -99,25 +99,6 @@ async def get_user_by_email(email):
 
 
 
-async def get_user_thread_id(user_id: int):
-    connection = get_connection()
-    cursor = connection.cursor()
-
-    query = f"""
-               SELECT thread_id FROM {conversations_table} WHERE user_id = %s
-           """
-    
-    cursor.execute(query, (user_id,))
-    result = cursor.fetchall()
-    
-    connection.commit()
-    cursor.close()
-    connection.close()
-
-    return result
-
-
-
 
 async def create_thread_id(chat_info):
     
@@ -138,3 +119,22 @@ async def create_thread_id(chat_info):
         {"result": False}
     
     return {"result": True}
+
+
+async def get_thread_id(user_id: int):
+    connection = get_connection()
+    cursor = connection.cursor()
+
+    query = f"""
+               SELECT thread_id,title FROM {conversations_table} WHERE user_id = %s
+           """
+    
+    cursor.execute(query, (user_id,))
+    result = cursor.fetchall()
+    
+    connection.commit()
+    cursor.close()
+    connection.close()
+
+    return result
+

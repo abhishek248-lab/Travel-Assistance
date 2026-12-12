@@ -12,7 +12,7 @@ from langgraph.prebuilt import ToolNode,tools_condition
 from langchain_tavily import TavilySearch
 from langchain_core.messages import HumanMessage
 from langgraph.checkpoint.mysql.pymysql import PyMySQLSaver
-from Database.database import get_connection,create_thread_id
+from Database.database import get_connection,create_thread_id,get_thread_id
 
 
 
@@ -118,6 +118,34 @@ async def create_conversation(chat_info: userRequest):
     return {"chat_info": True}
 
      
+@router1.get("/get_recent_chats")
+def recent_chats (token: str):
+    user_id = verify_access_token(token)
+
+    if not user_id :
+        raise HTTPException(
+            status_code=401,
+            detail = "could not find the login details"
+        )
+
+    threads = get_thread_id(user_id)
+
+    result = {}
+    for thread_id in threads:
+        config = {
+            "configurable" :{
+                "thread_id" : thread_id[0]
+            }
+        }
+        checkpoint = memory.get(config)
+        messages = checkpoint["channel_values"]["messages"]
+
+        result[thread_id[0]] = {"title":thread_id[1] ,"chats":messages}
     
+    return result
+
+
+    
+
 
 

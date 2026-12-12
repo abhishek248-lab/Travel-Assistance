@@ -14,3 +14,4 @@ class userRequest(BaseModel):
     user_prompt : str
     token : str
     thread_id : str
+
