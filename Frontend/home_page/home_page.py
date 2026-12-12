@@ -58,12 +58,32 @@ def create_homepage():
 
 
         with st.expander("Recent Chats", expanded=False):
-            st.write("✈️ Flight Search")
-            st.write("🏨 Hotel Search")
-            st.write("🚆 Train Search")
-            st.write("📋 Booking History")
+            recent_chats = requests.get(f"{os.getenv("recent_chats")}/{token}")
+            chats = recent_chats.json()
 
-
+            for key, value in chats.items():
+                if st.button(value["title"], width="stretch", key=key):
+                    st.session_state.curr_thread_id = key
+                    st.session_state.conversations[key] = {
+                        "messages": [
+                            {
+                                "role": "user" if value["chats"][i]["type"] == "human" else "assistant",
+                                "content": value["chats"][i]["content"]
+                                if isinstance(value["chats"][i]["content"], str)
+                                else "".join(
+                                    item["text"]
+                                    for item in value["chats"][i]["content"]
+                                    if item["type"] == "text"
+                                )
+                            }
+                            for i in range(len(value["chats"]))
+                            if value["chats"][i]["type"] in ["human", "ai"]
+                            and (
+                                value["chats"][i]["type"] == "human"
+                                or value["chats"][i]["content"]
+                            )
+                        ]
+                    }
 
 
     text = st.chat_input("Plan Your Next Trip") 
@@ -80,6 +100,7 @@ def create_homepage():
     }
     </style>
     """, unsafe_allow_html=True)
+
 
 
     curr_messages = st.session_state.conversations[st.session_state.curr_thread_id]["messages"]
@@ -106,7 +127,8 @@ def create_homepage():
     if prompt :
 
         with st.chat_message("user"):
-        
+            
+            st.markdown(prompt)
             st.session_state.conversations[st.session_state.curr_thread_id]["messages"].append({
                 "role" : "user",
                 "content": prompt
@@ -120,8 +142,7 @@ def create_homepage():
                                     "token": token,
                                     "thread_id": st.session_state.curr_thread_id
                                 })
-                st.write(prompt,token,st.session_state.curr_thread_id)
-                
+
                 if res:
                     st.session_state.new_message = False
         

@@ -118,8 +118,8 @@ async def create_conversation(chat_info: userRequest):
     return {"chat_info": True}
 
      
-@router1.get("/get_recent_chats")
-def recent_chats (token: str):
+@router1.get("/get_recent_chats/{token}")
+async def recent_chats (token: str):
     user_id = verify_access_token(token)
 
     if not user_id :
@@ -128,7 +128,7 @@ def recent_chats (token: str):
             detail = "could not find the login details"
         )
 
-    threads = get_thread_id(user_id)
+    threads = await get_thread_id(user_id)
 
     result = {}
     for thread_id in threads:

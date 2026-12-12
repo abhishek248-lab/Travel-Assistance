@@ -22,7 +22,7 @@ async def create_access_token(user_id:int):
     
     payload = {
         "sub" : str(user_id),
-        "exp" : datetime.now(timezone.utc) + timedelta(minutes = 30)
+        "exp" : datetime.now(timezone.utc) + timedelta(minutes = 60)
     }
     
     token  = jwt.encode(
