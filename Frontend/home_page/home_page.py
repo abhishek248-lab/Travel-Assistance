@@ -77,11 +77,8 @@ def create_homepage():
                                 )
                             }
                             for i in range(len(value["chats"]))
-                            if value["chats"][i]["type"] in ["human", "ai"]
-                            and (
-                                value["chats"][i]["type"] == "human"
-                                or value["chats"][i]["content"]
-                            )
+                            if value["chats"][i]["type"] in ["human", "ai"] and value["chats"][i]["content"]
+                            
                         ]
                     }
 
