@@ -10,7 +10,7 @@ from langchain.tools import tool
 from langchain.chat_models import init_chat_model
 from langgraph.prebuilt import ToolNode,tools_condition
 from langchain_tavily import TavilySearch
-from langchain_core.messages import HumanMessage
+from langchain_core.messages import HumanMessage,SystemMessage
 from langgraph.checkpoint.mysql.pymysql import PyMySQLSaver
 from Database.database import get_connection,create_thread_id,get_thread_id
 
@@ -54,7 +54,40 @@ class AgentState(TypedDict):
     messages: Annotated[list,add_messages]
     
 def agent_node(state: AgentState):
-    return {"messages" : [llm_with_tools.invoke(state["messages"])]}
+    response = llm_with_tools(
+        [SystemMessage(content="""
+                You are an AI Travel Assistant.
+
+                Your responsibility is to understand the user's query,
+                identify their intent, and decide whether a tool is required.
+
+                1. Casual Conversation:
+                   - Respond naturally to greetings and general conversations.
+                   - Do not call any tools.
+
+                2. Travel Search:
+                   - Identify requests related to flights, trains, buses,
+                     or other transportation.
+                   - Select the appropriate search tool.
+                   - Extract available travel requirements.
+                   - Do not invent missing information.
+
+                3. Travel Research:
+                   - Identify requests about destinations, tourist attractions,
+                     itineraries, destination comparisons, and travel suggestions.
+                   - Use the research tool when external information is required.
+
+                4. Travel Guidelines:
+                   - Identify questions about travel procedures, terminology,
+                     instructions, and common travel problems.
+                   - Use the RAG retrieval tool.
+
+                Do not execute tools unnecessarily.
+                Generate a normal response when no tool is required. 
+         """)] + state['messages']
+    )
+
+    return {"messages": [response]}
     
 
 graph_builder = StateGraph(AgentState)
