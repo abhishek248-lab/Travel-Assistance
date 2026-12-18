@@ -13,7 +13,7 @@ from langchain_tavily import TavilySearch
 from langchain_core.messages import HumanMessage,SystemMessage
 from langgraph.checkpoint.mysql.pymysql import PyMySQLSaver
 from Database.database import get_connection,create_thread_id,get_thread_id
-
+from langgraph.types import Send
 
 
 
@@ -54,7 +54,7 @@ class AgentState(TypedDict):
     messages: Annotated[list,add_messages]
     
 def agent_node(state: AgentState):
-    response = llm_with_tools(
+    response = llm_with_tools.invoke(
         [SystemMessage(content="""
                 You are an AI Travel Assistant.
 
@@ -90,12 +90,44 @@ def agent_node(state: AgentState):
     return {"messages": [response]}
     
 
+def conditional_router(state: AgentState):
+
+    last_messsage = state["messages"][-1]
+    tool_names = [tool["name"] for tool in last_messsage.tool_calls]
+    destination = []
+    
+    if any(name in ["search_flight","search_train","search_bus"] for name in tool_names):
+        destination.append(Send("travel_search",state))
+
+    if "retrive_from_knowledgebase" in tool_names:
+        destinations.append(Send("travel_guidelines"),state)
+    
+    if ""
+
+
+    
+
+
+
 graph_builder = StateGraph(AgentState)
     
 graph_builder.add_node("agent",agent_node)
-graph_builder.add_node("tools",tool_node)
+graph_builder.add_node("travel_search",travel_search_node)
+graph_builder.add_node("travel_research",travel_research_node)
+graph_builder.add_node("travel_guidelines",travel_guidelines_node)
 
 graph_builder.add_edge(START,"agent")
+graph_builder.add_conditional_edges(
+    "agent",
+    conditional_router,
+    {
+       END: END,
+       "travel_search": "travel_search",
+       "travel_search": "travel_search",
+       "travel_guidelines": "travel_guidelines"
+    }
+)
+
 graph_builder.add_conditional_edges("agent",tools_condition)
 graph_builder.add_edge("tools","agent")
 graph_builder.add_edge('agent',END)
