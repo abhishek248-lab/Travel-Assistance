@@ -94,18 +94,22 @@ def conditional_router(state: AgentState):
 
     last_messsage = state["messages"][-1]
     tool_names = [tool["name"] for tool in last_messsage.tool_calls]
-    destination = []
+    destinations = []
     
     if any(name in ["search_flight","search_train","search_bus"] for name in tool_names):
-        destination.append(Send("travel_search",state))
+        destinations.append(Send("travel_search",state))
 
     if "retrive_from_knowledgebase" in tool_names:
         destinations.append(Send("travel_guidelines"),state)
     
-    if ""
+    if "tavily_search" in tool_names:
+        destinations.append(Send("travel_research"),state)
+
+    return destinations if destinations else END
 
 
-    
+def travel_search_node(state: AgentState):
+    last_message = 
 
 
 
@@ -117,16 +121,7 @@ graph_builder.add_node("travel_research",travel_research_node)
 graph_builder.add_node("travel_guidelines",travel_guidelines_node)
 
 graph_builder.add_edge(START,"agent")
-graph_builder.add_conditional_edges(
-    "agent",
-    conditional_router,
-    {
-       END: END,
-       "travel_search": "travel_search",
-       "travel_search": "travel_search",
-       "travel_guidelines": "travel_guidelines"
-    }
-)
+graph_builder.add_conditional_edges("agent",conditional_router)
 
 graph_builder.add_conditional_edges("agent",tools_condition)
 graph_builder.add_edge("tools","agent")
