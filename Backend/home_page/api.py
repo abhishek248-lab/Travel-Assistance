@@ -149,7 +149,6 @@ def home_page(thread_id:str, data:userRequest):
 
 
 
-
 @router1.post("/conversation_info")
 async def create_conversation(chat_info: userRequest):
     user_id = verify_access_token(chat_info.token)
