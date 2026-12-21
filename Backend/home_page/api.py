@@ -22,8 +22,10 @@ memory.setup()
 
 router1 = APIRouter()
 
+
+
 @tool
-def search_flight(source: str ,destination:str):
+def web_search(source: str ,destination:str,travel_date: str):
 
     """
     Search for available flights between two cities on Friday.
@@ -38,7 +40,24 @@ def search_flight(source: str ,destination:str):
     result = tavily.invoke(f"Available flight from {source} to {destination}")
 
     return result
-    
+
+@tool
+def search_flight(source: str ,destination:str,travel_date: str):
+    """search available flight """
+    return {"mode": "flight","results":"Flight API Search"}
+
+@tool
+def search_train(source: str,destination: str,travel_date: str):
+    """search available trains """
+    return {"mode": "train","result": "Train API Search"}
+
+@tool
+def search_bus(source: str,destination: str,travel_date: str):
+    """search available bus """
+    return {"mode": "bus","result": "Bus API Search"}
+
+
+
 llm = init_chat_model(
         model = "gemini-3.5-flash-lite",
         model_provider="google_genai",
@@ -108,8 +127,9 @@ def conditional_router(state: AgentState):
     return destinations if destinations else END
 
 
-def travel_search_node(state: AgentState):
-    last_message = 
+async def travel_search_node(state: AgentState):
+    last_message = state["messages"][-1]
+
 
 
 
