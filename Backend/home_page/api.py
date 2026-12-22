@@ -42,19 +42,19 @@ def web_search(source: str ,destination:str,travel_date: str):
     return result
 
 @tool
-def search_flight(source: str ,destination:str,travel_date: str):
+async def search_flight(source: str ,destination:str,travel_date: str):
     """search available flight """
-    return {"mode": "flight","results":"Flight API Search"}
+    return {"mode": "Flight", "fare": 5000}
 
 @tool
-def search_train(source: str,destination: str,travel_date: str):
+async def search_train(source: str,destination: str,travel_date: str):
     """search available trains """
-    return {"mode": "train","result": "Train API Search"}
+    return {"mode": "Train", "fare": 1500}
 
 @tool
-def search_bus(source: str,destination: str,travel_date: str):
+async def search_bus(source: str,destination: str,travel_date: str):
     """search available bus """
-    return {"mode": "bus","result": "Bus API Search"}
+    return {"mode": "Bus", "fare": 1000}
 
 
 
@@ -128,8 +128,51 @@ def conditional_router(state: AgentState):
 
 
 async def travel_search_node(state: AgentState):
-    last_message = state["messages"][-1]
 
+    last_message = state["messages"][-1]
+    tool_map = {
+        "search_flight": search_flight,
+        "search_train": search_train,
+        "search_bus": search_bus
+    }
+
+    selected_tool = [
+        call for call in last_message.tool_calls 
+        if call['name'] in tool_map
+    ]
+
+    search_results = await asyncio.gather(
+        *[
+            tool_map[call['name']].ainvoke(call['args'])
+            for call in selected_tool
+        ]
+    )
+    
+    comparison = await llm.ainvoke(
+        [
+            SystemMessage(
+                content="""
+                You are a travel comparison assistant.
+                Compare the available flight, train, and bus options.
+
+                Consider:
+                - Ticket fare
+                - Travel duration
+                - Availability
+                - Convenience
+
+                Recommend the best overall option and the cheapest option.
+
+                Do not invent missing information.
+                """
+            ),
+            HumanMessage(
+                content=f"Compare these transport search results:\n{search_results}"
+            )
+        ]
+    )
+
+    return {"messages" : [comparison]}
 
 
 
