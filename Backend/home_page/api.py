@@ -1,5 +1,5 @@
 from fastapi import HTTPException,APIRouter
-from Backend.schema import userRequest
+from Backend.schema import userRequest,travel_search_input
 from Backend.login.token import verify_access_token
 import os 
 from dotenv import load_dotenv
@@ -64,7 +64,7 @@ llm = init_chat_model(
         google_api_key=os.getenv("GOOGLE_API_KEY")
     )
     
-tools = [search_flight]
+tools = [search_flight,search_flight,search_bus,search_train]
 llm_with_tools = llm.bind_tools(tools)
 tool_node = ToolNode(tools)
 
@@ -119,10 +119,10 @@ def conditional_router(state: AgentState):
         destinations.append(Send("travel_search",state))
 
     if "retrive_from_knowledgebase" in tool_names:
-        destinations.append(Send("travel_guidelines"),state)
+        destinations.append(Send("travel_guidelines",state))
     
     if "tavily_search" in tool_names:
-        destinations.append(Send("travel_research"),state)
+        destinations.append(Send("travel_research",state))
 
     return destinations if destinations else END
 
@@ -140,6 +140,20 @@ async def travel_search_node(state: AgentState):
         call for call in last_message.tool_calls 
         if call['name'] in tool_map
     ]
+    
+    required_fields = ["source","destination","travel_date"]
+    missing_fields = False
+
+    for tool in selected_tool:
+        for field in tool['arg']:
+            if field not in required_fields_:
+                missing_fields = True
+                break
+
+    if missing_fields:
+        user_details = interrupt({
+            "message" : "Please provide the missing travel details. "
+        })
 
     search_results = await asyncio.gather(
         *[
@@ -175,7 +189,6 @@ async def travel_search_node(state: AgentState):
     return {"messages" : [comparison]}
 
 
-
 graph_builder = StateGraph(AgentState)
     
 graph_builder.add_node("agent",agent_node)
@@ -185,12 +198,10 @@ graph_builder.add_node("travel_guidelines",travel_guidelines_node)
 
 graph_builder.add_edge(START,"agent")
 graph_builder.add_conditional_edges("agent",conditional_router)
-
-graph_builder.add_conditional_edges("agent",tools_condition)
-graph_builder.add_edge("tools","agent")
-graph_builder.add_edge('agent',END)
+graph_builder.add_edge("travel_search", END)
+graph_builder.add_edge("travel_research", END)
+graph_builder.add_edge("travel_guidelines", END)
     
- 
 graph = graph_builder.compile(checkpointer=memory)
 
 
@@ -203,13 +214,43 @@ def home_page(thread_id:str, data:userRequest):
         )
 
     config = {"configurable" : {"thread_id" : thread_id}}
-    ai_message=graph.invoke(
+    ai_message = graph.invoke(
                 {"messages":[HumanMessage(data.user_prompt)]},config=config
             )
 
+    if "__interrupt__" in ai_message:
+        interrupt_payload = ai_message["__interrupt__"][0].value
+
+        return {
+            "status" : "input_required",
+            "payload" : interrupt_payload
+        }
+    
     return {"valid_token": True ,"message":ai_message['messages'][-1].content[0]['text']}
 
-
+@router1("/resume-travel-search/{thread_id}")
+def resume_travel_search(thread_id: str,user_details: travel_search_input):
+    if not verify_access_token(user_details.token):
+        raise HTTPException(
+            status_code=401,
+            details = "could not find the login Details"
+        )
+    travel_details = {
+        "source" : user_details.source,
+        "destination" : user_details.destination,
+        "travel_date" : user_details.travel_date
+    }
+    config = {"configurable": {"thread_id": thread_id}}
+    result = await graph.ainvoke(
+                Command(resume = travel_details),
+                config = config
+            )
+    if not result:
+        raise HTTPException(
+            status_code=400,
+            detail="Graph returned an empty result."
+        )
+    return {"ai_message": True,"message":result['messages'][-1].content[0]['text']}
 
 
 @router1.post("/conversation_info")
